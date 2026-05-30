@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Educativa: Mi Primera Licitación</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: var(--dark);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Línea de tiempo / Etapas */
+        .step-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--light);
+            border-left: 5px solid #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 0 4px 4px 0;
+            font-weight: bold;
+        }
+
+        .step-item.active {
+            border-left-color: var(--secondary);
+            background: #e8f4fd;
+            color: var(--secondary);
+        }
+
+        .step-item.completed {
+            border-left-color: var(--success);
+        }
+
+        /* Contenido Dinámico */
+        .content-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--secondary);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Checklist Interactivo */
+        .checklist {
+            margin-top: 1.5rem;
+            background: #fff9e6;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .checklist h4 { margin-top: 0; color: #b7950b; }
+
+        .checkbox-label {
+            display: block;
+            margin: 0.5rem 0;
+            cursor: pointer;
+        }
+
+        /* Barra de Progreso */
+        .progress-container {
+            background: #ddd;
+            border-radius: 10px;
+            height: 20px;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--success);
+            height: 100%;
+            width: 20%;
+            transition: width 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Simulador Licitatorio Pro</h1>
+        <p>Aprende a venderle al Estado de forma fácil, paso a paso</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h3>📍 Ruta del Proceso</h3>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <ul class="step-list" id="stepList">
+                <li class="step-item active" onclick="changeStep(1)">1. Planeación y Pliegos</li>
+                <li class="step-item" onclick="changeStep(2)">2. Convocatoria y Dudas</li>
+                <li class="step-item" onclick="changeStep(3)">3. Presentación de Oferta</li>
+                <li class="step-item" onclick="changeStep(4)">4. Evaluación Técnica</li>
+                <li class="step-item" onclick="changeStep(5)">5. Adjudicación</li>
+            </ul>
+        </div>
+
+        <div class="card" id="detailCard">
+            <span class="badge" id="stepBadge">Etapa Precontractual</span>
+            <h2 class="content-title" id="stepTitle">1. Planeación y Pliegos de Condiciones</h2>
+            <p id="stepDescription">La entidad pública detecta una necesidad (ej. construir una escuela) y publica el "borrador" de las reglas del juego (Pliego de Condiciones). Aquí revisas si cumples con los requisitos antes de gastar tiempo.</p>
+            
+            <div class="checklist">
+                <h4>🎯 ¿Qué debes hacer aquí como ciudadano/empresa?</h4>
+                <div id="checklistItems">
+                    <label class="checkbox-label"><input type="checkbox" onchange="updateProgress()"> Leer el borrador del pliego.</label>
+                    <label class="checkbox-label"><input type="checkbox" onchange="updateProgress()"> Calcular si el presupuesto te es rentable.</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const stepsData = {
+            1: {
+                badge: "Etapa Precontractual",
+                title: "1. Planeación y Pliegos de Condiciones",
+                desc: "La entidad pública detecta una necesidad (ej. comprar computadores) y publica las 'reglas del juego' (Pliegos). Es el momento de analizar si tu negocio puede cumplir con lo solicitado.",
+                tasks: ["Leer el borrador del pliego de condiciones.", "Revisar los requisitos financieros mínimos requeridos.", "Analizar si el presupuesto estimado es rentable para ti."]
+            },
+            2: {
+                badge: "Etapa de Aclaraciones",
+                title: "2. Convocatoria y Solicitud de Enmiendas",
+                desc: "El proceso se abre oficialmente. Si encuentras reglas injustas, ambiguas o errores en el pliego, puedes enviar preguntas o 'observaciones'. La entidad está obligada a responderte por escrito.",
+                tasks: ["Enviar preguntas de aclaración (Observaciones).", "Revisar las respuestas de la entidad (Adendas).", "Ajustar tu estrategia según los cambios del pliego."]
+            },
+            3: {
+                badge: "Etapa de Postulación",
+                title: "3. Presentación de la Oferta",
+                desc: "Preparas tus documentos legales, propuesta técnica y tu precio (propuesta económica). Todo se entrega cerrado o mediante la plataforma digital del Estado de forma encriptada. ¡Que no se te pase la hora de cierre!",
+                tasks: ["Conseguir pólizas o garantías de seriedad de la oferta.", "Subir los documentos legales vigentes (RUT, Cámara de Comercio).", "Firmar y enviar la propuesta económica digitalmente."]
+            },
+            4: {
+                badge: "Etapa de Evaluación",
+                title: "4. Evaluación y Subsanación",
+                desc: "Un comité experto de la entidad pública revisa todas las propuestas. Si te falta un documento no calificable (como una copia de la cédula), te pedirán 'subsanar' (entregarlo en un plazo corto).",
+                tasks: ["Monitorear el informe de evaluación preliminar.", "Subsanar documentos faltantes si la entidad lo requiere.", "Revisar los puntajes asignados a tus competidores."]
+            },
+            5: {
+                badge: "Etapa Contractual",
+                title: "5. Adjudicación y Contrato",
+                desc: "Se realiza una audiencia pública o cierre virtual donde se anuncia al ganador (quien obtuvo mayor puntaje con base en las reglas iniciales). Si ganas, se procede a la firma del contrato formal.",
+                tasks: ["Asistir o conectarse a la audiencia de adjudicación.", "Verificar el acta de cierre del proceso.", "Celebrar el gane y preparar los documentos para la firma del contrato."]
+            }
+        };
+
+        let currentStep = 1;
+
+        function changeStep(stepId) {
+            currentStep = stepId;
+            
+            // Actualizar clases activas en la lista
+            const items = document.querySelectorAll('.step-item');
+            items.forEach((item, index) => {
+                item.classList.remove('active');
+                if (index === stepId - 1) item.classList.add('active');
+            });
+
+            // Renderizar datos del paso
+            const data = stepsData[stepId];
+            document.getElementById('stepBadge').innerText = data.badge;
+            document.getElementById('stepTitle').innerText = data.title;
+            document.getElementById('stepDescription').innerText = data.desc;
+
+            // Renderizar tareas dinámicas
+            let checklistHtml = `<h4>🎯 ¿Qué debes hacer aquí como ciudadano/empresa?</h4>`;
+            data.tasks.forEach(task => {
+                checklistHtml += `<label class="checkbox-label"><input type="checkbox" onchange="updateProgress()"> ${task}</label>`;
+            });
+            document.getElementById('checklistItems').innerHTML = checklistHtml;
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            // El progreso del MVP se calcula según la etapa actual para fines visuales rápidos
+            const totalSteps = 5;
+            const progressPercent = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            
+            // Marcar como completados visualmente los pasos anteriores
+            const items = document.querySelectorAll('.step-item');
+            items.forEach((item, index) => {
+                if (index < currentStep - 1) {
+                    item.classList.add('completed');
+                } else {
+                    item.classList.remove('completed');
+                }
+            });
+        }
+        
+        // Inicializar barra
+        updateProgress();
+    </script>
+</body>
+</html>
